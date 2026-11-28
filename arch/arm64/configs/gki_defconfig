@@ -804,7 +804,6 @@ CONFIG_SOFTLOCKUP_DETECTOR=y
 CONFIG_WQ_WATCHDOG=y
 CONFIG_SCHEDSTATS=y
 # CONFIG_SCHED_BORE is not set
-CONFIG_APEX_TUNER=y
 # v1.5 ships EEVDF (BORE off) by default. The BORE CRC parity fix (17fa762)
 # and the bore_stats/reweight_entity guards (4d2b333) stay in the tree so a
 # BORE build is still one config flip away.

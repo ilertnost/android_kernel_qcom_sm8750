@@ -1313,19 +1313,6 @@ config SCHED_BORE
 
 	  If unsure, say Y here.
 
-config APEX_TUNER
-	bool "APEX kernel tuner (adaptive EEVDF slice + profiles)"
-	depends on SMP
-	default y
-	help
-	  Adds /sys/kernel/apex/ with an adaptive EEVDF base-slice governor
-	  and atomic scheduler profiles (stock, balanced, performance,
-	  battery, game). The governor moves sched_base_slice between
-	  configurable bounds using average runqueue depth and thermal
-	  pressure. The APEX-Tuner userspace module drives it.
-
-	  If unsure, say Y.
-
 config SCHED_AUTOGROUP
 	bool "Automatic process group scheduling"
 	select CGROUPS
