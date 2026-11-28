@@ -1,5 +1,5 @@
 CONFIG_UAPI_HEADER_TEST=y
-CONFIG_LOCALVERSION="-4k-APEX-Foundry-v1.4-newbase"
+CONFIG_LOCALVERSION="-4k-APEX-Foundry-v1.5"
 CONFIG_AUDIT=y
 CONFIG_TIME_KUNIT_TEST=m
 CONFIG_NO_HZ=y
@@ -804,12 +804,10 @@ CONFIG_SOFTLOCKUP_DETECTOR=y
 CONFIG_WQ_WATCHDOG=y
 CONFIG_SCHEDSTATS=y
 CONFIG_SCHED_BORE=y
-# The stock HyperOS 4 kernel has no BORE at all: no sched_bore,
-# sched_burst_* or reset_task_bore symbols in its kallsyms, and it does
-# still have sched_update_scaling() and normalized_sysctl_sched_base_slice,
-# which the BORE patch compiles out. With BORE the base slice becomes
-# nsecs_per_tick * DIV_ROUND_UP(min_base_slice, nsecs_per_tick) = 4 ms on an
-# 8-CPU HZ-250 system, instead of stock's 0.7 ms * (1+ilog2(8)) = 2.8 ms.
+# v1.5: BORE stays on (APEX feature, BORE-Tweaker). The stock kernel has no
+# BORE and its base slice is 2.8 ms on an 8-CPU HZ-250 system vs BORE's 4 ms,
+# but the GKI CRC drift for sysctl_sched_base_slice is fixed in 17fa762, so
+# BORE no longer disturbs the stock module ABI.
 CONFIG_HIST_TRIGGERS=y
 CONFIG_PID_IN_CONTEXTIDR=y
 CONFIG_KUNIT=m
@@ -847,3 +845,12 @@ CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
 CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
 CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
 CONFIG_KSU_SUSFS_SUS_MAP=y
+# --- APEX-Foundry v1.5 -------------------------------------------------------
+# NoMount is integrated in-tree but disabled: SUSFS already hides mounts and
+# the extra VFS/namei redirection is not worth the risk for this release.
+# CONFIG_NOMOUNT is not set
+# Low-risk upstream tunables: power-efficient workqueues, AMU-based frequency
+# invariance and kprobe events for tracing.
+CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+CONFIG_ARM64_AMU_EXTN=y
+CONFIG_KPROBE_EVENTS=y
