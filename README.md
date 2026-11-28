@@ -8,9 +8,9 @@ device's **stock vendor modules unmodified**.
 
 Flavour: `v1.5` — 6.6.118 firmware line only, upstream
 KernelSU main (32736), SUSFS v2.4.0, **EEVDF by default** (BORE code kept as an
-opt-in build), memfd ashmem shim, ADIOS, NTsync, ThinLTO, and the APEX
-Adaptive Slice / Profile Engine (`/sys/kernel/apex`). The APEX-Tuner module
-ships separately.
+opt-in build), memfd ashmem shim, ADIOS, NTsync and ThinLTO. Tuning is left to
+Franco Kernel Manager; the old APEX-Tuner module and its `/sys/kernel/apex`
+hooks are no longer part of v1.5.
 
 ---
 
@@ -152,7 +152,7 @@ make -j$(nproc) O=$O Image
 The kernel image will be at `out/arch/arm64/boot/Image`.
 
 Notes:
-- This tree's `gki_defconfig` already includes KSU+SUSFS, `CONFIG_APEX_TUNER=y`, KASAN/KFENCE, and the KMI relax (`CONFIG_APEX_RELAX_GKI_MODULE_KMI=y`) — no extra `.raw` files or local tweaks are needed. BORE is off in the main build and `CONFIG_NOMOUNT` is off; the BORE zip is the same tree with `CONFIG_SCHED_BORE=y`.
+- This tree's `gki_defconfig` already includes KSU+SUSFS, KASAN/KFENCE, and the KMI relax (`CONFIG_APEX_RELAX_GKI_MODULE_KMI=y`) — no extra `.raw` files or local tweaks are needed. BORE is off in the main build and `CONFIG_NOMOUNT` is off; the BORE zip is the same tree with `CONFIG_SCHED_BORE=y`.
 - KASAN is compiled in and can be disabled at boot with `kasan=off`.
 
 
@@ -240,30 +240,21 @@ BORE also only published its minimum preemption slice in debugfs, which stock
 Android does not mount. v1.2 adds `min_base_slice_ns` (writable) and
 `base_slice_ns` (the effective value) to the BORE sysctls so a tuner can reach
 them with no mount; the tick quantisation this exposes is documented in
-`apex-patches/README.md`. On the EEVDF build the same knobs are exposed through
-`/sys/kernel/apex/` instead.
+`apex-patches/README.md`. The EEVDF build keeps the stock scheduler interface
+and has no custom `/sys/kernel/apex` layer.
 
 **Droidspaces.** The `sysvipc` KABI fix and the ghost-task NULL check, plus the
 seven config options the container runtime needs (`CONFIG_SYSVIPC`,
 `CONFIG_DEVTMPFS`, `CONFIG_PID_NS`, `CONFIG_POSIX_MQUEUE`, and three
 `CONFIG_NETFILTER_XT_*`).
 
-**APEX Adaptive Slice and Profile Engine (A+C).** v1.5 adds
-`kernel/sched/apex_tuner.c`, which exposes `/sys/kernel/apex/`:
-`profile`, `adaptive`, `slice_min_ns`, `slice_max_ns`, `base_slice_ns`,
-`migration_cost_ns`, `nr_migrate`, `stats`, `features`, `version`. The adaptive
-governor chooses a slice between the min and max from runqueue load and thermal
-pressure; the profile engine applies `stock|balanced|performance|battery|game`
-as one atomic preset. The interface is compiled in with
-`CONFIG_APEX_TUNER=y`.
-
-**APEX-Tuner module.** A separate KernelSU/Magisk module
-(`APEX-Tuner_v1.0.zip`, shell + `webroot`, no APK) provides the WebUI: full
-kernel controls, profiles, adaptive slice, EEVDF, ADIOS, VM, TCP (BBR/CUBIC
-segment), ZRAM. The whole palette follows the active profile. `apply.sh`
-applies the kernel profile plus uclamp/VM/TCP/ADIOS; `service.sh` re-applies
-the saved profile on boot; `watchdog.sh` keeps ADIOS selected every 30 s. Live
-controls are not persisted; the profile tile is.
+**Tuning: Franco Kernel Manager.** v1.5 no longer ships the APEX-Tuner module
+or its kernel hooks. Use Franco Kernel Manager for the normal knobs: CPU/GPU
+frequency limits, governors, I/O scheduler, VM, TCP congestion control and
+ZRAM. FKM is the more mature option and needs no custom kernel ABI. On SM8750
+the CPU/GPU rails are managed by CPR/RPMh and are not exposed as writable
+sysfs nodes, so neither FKM nor the old module can set raw voltages; frequency
+and power-level limits are the supported controls.
 
 ## Battery and heat: audited, nothing changed
 
@@ -271,9 +262,9 @@ The power, thermal and scheduler config was compared against the stock kernel's
 `/proc/config.gz` over the whole `power`/`thermal`/`sched`/`rcu`/`idle` space.
 At the v1.2 audit exactly three keys differed, all additions: ADIOS as the
 default I/O scheduler and BORE. v1.5 now runs EEVDF with BORE off, and adds
-`WQ_POWER_EFFICIENT_DEFAULT`, `ARM64_AMU_EXTN`, `KPROBE_EVENTS` and
-`CONFIG_APEX_TUNER`. `HZ=250`, `NO_HZ_IDLE`, TEO+MENU, EAS, `schedutil`,
-`SCHED_AUTOGROUP` off and `RCU_LAZY_DEFAULT_OFF` all still match stock.
+`WQ_POWER_EFFICIENT_DEFAULT`, `ARM64_AMU_EXTN` and `KPROBE_EVENTS`. `HZ=250`,
+`NO_HZ_IDLE`, TEO+MENU, EAS, `schedutil`, `SCHED_AUTOGROUP` off and
+`RCU_LAZY_DEFAULT_OFF` all still match stock.
 
 The QCOM cpufreq, thermal and tsens drivers (`CONFIG_QTI_THERMAL_*`,
 `CONFIG_MSM_RPM_SMD`, `CONFIG_CPU_IDLE_GOV_QCOM_LPM`, `CONFIG_THERMAL_TSENS_LEGACY`)
@@ -298,7 +289,7 @@ Three maturity stages, named for what changes between them:
 | `v1.2` | Narrows the EROFS LZ4 inplace margin to `>> 6`, and replaces SukiSU Ultra with upstream KernelSU main, SUSFS still in-tree. See `CHANGELOG.md`. |
 | `v1.3` | Turns ThinLTO back on, with the measurement v1.1 never had; BBRv3 was tried and rejected on device evidence. See `CHANGELOG.md`. |
 | `v1.4` | Splits into two builds for the two firmware lines - `newbase` (6.6.118) and `oldbase` (6.6.77) - shipped in one installer; adds NTFS3/UDF/ISO9660 and the missing USB-serial bridges. See `CHANGELOG.md`. |
-| `v1.5` | Merges the kernel to 6.6.163, updates KernelSU to main 32736 and SUSFS to v2.4.0, runs EEVDF by default (BORE kept as an opt-in `v1.5-bore` build with the GKI CRC parity fix), adds the APEX Adaptive Slice / Profile Engine (`/sys/kernel/apex`) and the APEX-Tuner module, and ships a single installer for the 6.6.118 firmware line only. See `CHANGELOG.md`. |
+| `v1.5` | Merges the kernel to 6.6.163, updates KernelSU to main 32736 and SUSFS to v2.4.0, runs EEVDF by default (BORE kept as an opt-in `v1.5-bore` build with the GKI CRC parity fix), drops the APEX-Tuner module and its `/sys/kernel/apex` hooks in favour of Franco Kernel Manager, and ships a single installer for the 6.6.118 firmware line only. See `CHANGELOG.md`. |
 
 ## Known cosmetic issue
 
@@ -330,7 +321,7 @@ never mixed.
 
 | Branch | Contents |
 |---|---|
-| `lineage-24.0` | Current v1.5 work: 6.6.163, KernelSU 32736, SUSFS v2.4.0, EEVDF default (BORE off, code kept), APEX A+C (`/sys/kernel/apex`), APEX-Tuner. Installer for the 6.6.118 firmware line only. |
+| `lineage-24.0` | Current v1.5 work: 6.6.163, KernelSU 32736, SUSFS v2.4.0, EEVDF default (BORE off, code kept), no APEX-Tuner kernel hooks. Installer for the 6.6.118 firmware line only. |
 | `lineage-23.2` | v1.4 newbase build (6.6.144) for 6.6.118 firmware. |
 | `lineage-23.2-oldbase` | v1.4 oldbase build (6.6.144 with `f77653a6` reverted) for 6.6.77 firmware. |
 | `lineage-24.0-oss` | OSS-module experiment, paused until the firmware settles. |
@@ -350,9 +341,10 @@ removed - see `CHANGELOG.md`.
 
 v1.5 merges the tree to 6.6.163, updates KernelSU to main 32736 and SUSFS to
 v2.4.0, and switches the default to EEVDF while keeping BORE as a separate
-build. It also adds the APEX Adaptive Slice / Profile Engine and the
-APEX-Tuner module. The installer is single-build and refuses anything that is
-not the 6.6.118 firmware line. Device verification is pending.
+build. The APEX-Tuner module was dropped; use Franco Kernel Manager for
+CPU/GPU frequency, governor, I/O, VM, TCP and ZRAM tuning. The installer is
+single-build and refuses anything that is not the 6.6.118 firmware line. Device
+verification is pending.
 
 ## Acknowledgements
 

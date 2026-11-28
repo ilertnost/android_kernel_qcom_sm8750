@@ -28,29 +28,21 @@ not.
   BORE measured neutral against its own on/off control. BORE's minimum base
   slice is 4 ms versus the stock 2.8 ms on an 8-CPU HZ-250 system, so the BORE
   build keeps its own timing.
-- **Adaptive Slice + Profile Engine (A+C).** `kernel/sched/apex_tuner.c` adds
-  `/sys/kernel/apex/` with `profile`, `adaptive`, `slice_min_ns`,
-  `slice_max_ns`, `base_slice_ns`, `migration_cost_ns`, `nr_migrate`, `stats`,
-  `features` and `version`. The adaptive governor picks a slice between the
-  min and max from runqueue load and thermal pressure; the profile engine
-  applies the presets `stock|balanced|performance|battery|game` atomically.
-  `CONFIG_APEX_TUNER=y` is in `gki_defconfig`. A `late_initcall` captures the
-  stock base slice after `sched_init_smp()` has scaled it; migration cost and
-  `nr_migrate` are exported because `CONFIG_SCHED_DEBUG` otherwise keeps them
-  in debugfs only.
-- **APEX-Tuner module.** A shell + `webroot` KernelSU/Magisk module (no APK):
-  Material 3 Expressive WebUI, full kernel controls, profiles, adaptive slice,
-  EEVDF, ADIOS, VM, TCP, ZRAM. The whole palette follows the active profile,
-  including sliders, switches, cards and the BBR/CUBIC segment. `apply.sh`
-  applies the kernel profile plus uclamp/VM/TCP/ADIOS; `service.sh` re-applies
-  the saved profile on boot; `watchdog.sh` keeps ADIOS selected every 30 s.
-  Live controls are not saved; only the profile tile is persisted.
+- **APEX-Tuner dropped.** The module and its kernel hooks
+  (`kernel/sched/apex_tuner.c`, `CONFIG_APEX_TUNER`, the Kconfig/Makefile
+  entries and the `/sys/kernel/apex` interface) are removed from v1.5. Tuning
+  is left to Franco Kernel Manager: CPU/GPU frequency limits, governors, I/O
+  scheduler, VM, TCP congestion control and ZRAM. FKM is mature and needs no
+  custom kernel ABI. On SM8750 the CPU/GPU rails are managed by CPR/RPMh and
+  are not exposed as writable sysfs nodes, so raw voltage control is not
+  available from either tool; frequency and power-level limits are the
+  supported controls.
 - **Three low-risk tunables.** `WQ_POWER_EFFICIENT_DEFAULT` (unbound workqueues
   prefer power-efficient placement), `ARM64_AMU_EXTN` (AMU-based frequency
   invariance) and `KPROBE_EVENTS` (tracing). The rest of the fork's
   config churn (RCU lazy on by default, the full DroidSpaces container suite,
   DCE off) is deliberately not taken. The kernel's built-in
-  `CONFIG_DEFAULT_TCP_CONG` stays `cubic`; APEX-Tuner applies BBR at boot.
+  `CONFIG_DEFAULT_TCP_CONG` stays `cubic`; set BBR in FKM if wanted.
 - **Single installer for 6.6.118 only.** v1.5 drops the oldbase (6.6.77) build.
   The installer reads the kernel currently in the boot image and refuses
   anything that is not the 6.6.118 firmware line (it accepts the stock 6.6.118
@@ -59,12 +51,12 @@ not.
   removed ENGINE API; the PKCS#11 path fails cleanly instead of breaking the
   host build.
 - **Verification.** Image built with clang r614150 (23.0.1), ThinLTO, KASAN
-  compiled in and off via `kasan=off`. The EEVDF + APEX image is
-  `38 390 272 B` (`c1506475...`); the BORE image is the same size
-  (`ad714b28...`). The main zip is `19 067 359 B` (`78c6046b...`), the BORE
-  zip `19 067 731 B` (`b4744a0c...`), and the tuner zip `31 402 B`
-  (`8dd525f2...`). Device flash is pending; the v1.4 device results above
-  still stand for the previous branch.
+  compiled in and off via `kasan=off`. The EEVDF image is `38 390 272 B`
+  (`368d4523...`); the BORE image is the same size (`ad714b28...`). The main
+  zip is `19 065 651 B` (`781f8b0d...`), the BORE zip `19 067 731 B`
+  (`b4744a0c...`). The old `APEX-Tuner_v1.0.zip` is no longer part of the
+  release. Device flash is pending; the v1.4 device results above still stand
+  for the previous branch.
 
 ## v1.4 (6.6.144)
 
