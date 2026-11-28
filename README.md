@@ -2,11 +2,13 @@
 
 Custom GKI kernel for the **Xiaomi 15** (codename `dada`, SM8750 / Snapdragon 8 Elite).
 
-Builds on the LineageOS `android_kernel_qcom_sm8750` tree at **6.6.144**
-(ASB-2026-10-05, GKI branch `android15-6.6`) and runs the device's
-**stock vendor modules unmodified**.
+Builds on the LineageOS `android_kernel_qcom_sm8750` tree, now merged to
+**6.6.163** (AOSP `android15-6.6-lts`, GKI branch `android15-6.6`), and runs the
+device's **stock vendor modules unmodified**.
 
-Flavour: `v1.4` — two builds in one installer (`newbase` for newer firmware on 6.6.118, `oldbase` for older firmware on 6.6.77), upstream KernelSU main, SUSFS, BORE, memfd ashmem shim, ADIOS, NTsync, ThinLTO
+Flavour: `v1.5` — one build for the 6.6.118 firmware line only, upstream
+KernelSU main (32736), SUSFS v2.4.0, BORE, memfd ashmem shim, ADIOS, NTsync,
+ThinLTO
 
 ---
 
@@ -272,6 +274,7 @@ Three maturity stages, named for what changes between them:
 | `v1.2` | Narrows the EROFS LZ4 inplace margin to `>> 6`, and replaces SukiSU Ultra with upstream KernelSU main, SUSFS still in-tree. See `CHANGELOG.md`. |
 | `v1.3` | Turns ThinLTO back on, with the measurement v1.1 never had; BBRv3 was tried and rejected on device evidence. See `CHANGELOG.md`. |
 | `v1.4` | Splits into two builds for the two firmware lines - `newbase` (6.6.118) and `oldbase` (6.6.77) - shipped in one installer; adds NTFS3/UDF/ISO9660 and the missing USB-serial bridges. See `CHANGELOG.md`. |
+| `v1.5` | Merges the kernel to 6.6.163, updates KernelSU to main 32736 and SUSFS to v2.4.0, keeps BORE with the GKI CRC parity fix, and ships a single installer for the 6.6.118 firmware line only. See `CHANGELOG.md`. |
 
 ## Known cosmetic issue
 
@@ -292,20 +295,21 @@ different things:
   `android15-8`, but as AOSP identifiers, not as a claim about the running
   system: `android15` is the workspace `BRANCH` and `8` is the GKI KMI
   generation.
-- Target platform: Android 16, hence `lineage-23.2`. The patches taken from
-  the community build workflows are written against 23.0-23.2, and Android 16
-  is what has been verified on device.
+- Target platform: LineageOS 24.0, hence `lineage-24.0`. The branch was cut
+  from `lineage-23.2` for the v1.5 work and keeps the same patch base.
 
 Kernel version string carries the release and the build:
-`6.6.144-4k-APEX-Foundry-v1.4-newbase` or `...-v1.4-oldbase`. The two numbering
-schemes are independent and never mixed.
+`6.6.163-4k-APEX-Foundry-v1.5`. The two numbering schemes are independent and
+never mixed.
 
 ## Layout
 
 | Branch | Contents |
 |---|---|
-| `lineage-23.2` | Current. KMI fix, optimizations, Droidspaces, upstream KernelSU, SUSFS. The `newbase` build. |
-| `lineage-23.2-oldbase` | The same tree with `f77653a6` reverted on top - the `oldbase` build for 6.6.77 firmware. |
+| `lineage-24.0` | Current v1.5 work: 6.6.163, KernelSU 32736, SUSFS v2.4.0, BORE. Installer for the 6.6.118 firmware line only. |
+| `lineage-23.2` | v1.4 newbase build (6.6.144) for 6.6.118 firmware. |
+| `lineage-23.2-oldbase` | v1.4 oldbase build (6.6.144 with `f77653a6` reverted) for 6.6.77 firmware. |
+| `lineage-24.0-oss` | OSS-module experiment, paused until the firmware settles. |
 | `apex-foundry-v0.1-prot` | The working base, before optional features. |
 | `android15-6.6-dada` | Full upstream GKI history, kept for reference. |
 
@@ -319,6 +323,10 @@ v1.4 is released with both builds. The dual installer was flashed from TWRP on
 both firmware lines, `newbase` (6.6.118) and `oldbase` (6.6.77), and the device
 boots on each. No runtime gain is claimed for ThinLTO, and BBRv3 was tried and
 removed - see `CHANGELOG.md`.
+
+v1.5 merges the tree to 6.6.163 and updates KernelSU to main 32736 and SUSFS
+to v2.4.0. The installer is single-build and refuses anything that is not the
+6.6.118 firmware line. Device verification is pending.
 
 ## Acknowledgements
 

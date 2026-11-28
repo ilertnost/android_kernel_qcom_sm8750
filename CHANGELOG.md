@@ -3,6 +3,45 @@
 Newest first. Each entry states what was verified and, where relevant, what was
 not.
 
+## v1.5 (6.6.163)
+
+- **Upstream merge to 6.6.163.** The tree is merged to AOSP
+  `android15-6.6-lts` (6.6.144 -> 6.6.163), preserving the APEX SM8750
+  patchset: UFS `dev_cmd` reinit, EROFS LZ4 margin, F2FS VIP/HYBRID_UFS, BORE,
+  ADIOS, NTsync, the `__counted_by` genksyms guard, SYSVIPC KABI padding and
+  the ghost-task work. The merge itself comes from the `ampereforest` fork
+  (`63e4023`); the GKI KMI struct-layout padding is kept.
+- **KernelSU main 32736 and SUSFS v2.4.0.** KernelSU moves from the pinned
+  v3.3.1-era snapshot to upstream main `cfc60f8d` (`KSU_VERSION=32736`), and
+  SUSFS moves to v2.4.0 (`f98f082`, including the priority UID filter). The
+  missing KernelSU UAPI headers are vendored under `drivers/kernelsu/`.
+- **NoMount is in-tree but disabled.** The `fs/nomount/` subsystem is
+  integrated (it is self-contained and compiles out cleanly), but
+  `CONFIG_NOMOUNT` is off: SUSFS already hides mounts, and the extra VFS/namei
+  redirection is not worth the risk for this release.
+- **BORE stays on, with the ABI fix.** The stock kernel has no BORE and its
+  base slice is 2.8 ms on an 8-CPU HZ-250 system versus BORE's 4 ms, but the
+  only real objection was the `sysctl_sched_base_slice` genksyms CRC drift.
+  `uint` is now declared as `unsigned int` under `CONFIG_SCHED_BORE`
+  (`17fa762`), so the symbol hashes exactly like the GKI header and the stock
+  modules keep loading. The `bore_stats`/`reweight_entity` guards from the
+  fork are also in (`4d2b333`), so a BORE-off build still compiles.
+- **Three low-risk tunables.** `WQ_POWER_EFFICIENT_DEFAULT` (unbound workqueues
+  prefer power-efficient placement), `ARM64_AMU_EXTN` (AMU-based frequency
+  invariance) and `KPROBE_EVENTS` (tracing). The rest of the fork's
+  config churn (BBR default, RCU lazy on by default, the full DroidSpaces
+  container suite, DCE off) is deliberately not taken in this release.
+- **Single installer for 6.6.118 only.** v1.5 drops the oldbase (6.6.77) build.
+  The installer reads the kernel currently in the boot image and refuses
+  anything that is not the 6.6.118 firmware line (it accepts the stock 6.6.118
+  kernel or an APEX build tagged `-v1.x-newbase` / `-v1.5`).
+- **Build fix for OpenSSL 4.1.** `certs/extract-cert.c` no longer uses the
+  removed ENGINE API; the PKCS#11 path fails cleanly instead of breaking the
+  host build.
+- **Verification.** Image built with clang r614150 (23.0.1), ThinLTO, KASAN
+  compiled in and off via `kasan=off`. Device flash is pending; the v1.4
+  device results above still stand for the previous branch.
+
 ## v1.4 (6.6.144)
 
 - **Two builds, one installer.** The UFS driver has to match the firmware that
