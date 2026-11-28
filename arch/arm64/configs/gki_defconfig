@@ -803,11 +803,10 @@ CONFIG_PANIC_TIMEOUT=-1
 CONFIG_SOFTLOCKUP_DETECTOR=y
 CONFIG_WQ_WATCHDOG=y
 CONFIG_SCHEDSTATS=y
-CONFIG_SCHED_BORE=y
-# v1.5: BORE stays on (APEX feature, BORE-Tweaker). The stock kernel has no
-# BORE and its base slice is 2.8 ms on an 8-CPU HZ-250 system vs BORE's 4 ms,
-# but the GKI CRC drift for sysctl_sched_base_slice is fixed in 17fa762, so
-# BORE no longer disturbs the stock module ABI.
+# CONFIG_SCHED_BORE is not set
+# v1.5 ships EEVDF (BORE off) by default. The BORE CRC parity fix (17fa762)
+# and the bore_stats/reweight_entity guards (4d2b333) stay in the tree so a
+# BORE build is still one config flip away.
 CONFIG_HIST_TRIGGERS=y
 CONFIG_PID_IN_CONTEXTIDR=y
 CONFIG_KUNIT=m
