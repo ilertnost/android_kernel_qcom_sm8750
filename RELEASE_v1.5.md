@@ -93,3 +93,10 @@ vendor `sched-walt.ko` instead.
 
 Reflash the v1.4 zip (choose `newbase`) or the stock boot image. There is no
 APEX-Tuner module to remove in this build.
+
+## Sources
+
+| Build | Tag | Branch |
+|---|---|---|
+| EEVDF (default) | `v1.5` | `lineage-24.0` |
+| BORE (opt-in) | `v1.5-bore` | `lineage-24.0-bore` |
