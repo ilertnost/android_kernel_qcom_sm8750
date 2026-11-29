@@ -28,6 +28,14 @@ not.
   BORE measured neutral against its own on/off control. BORE's minimum base
   slice is 4 ms versus the stock 2.8 ms on an 8-CPU HZ-250 system, so the BORE
   build keeps its own timing.
+- **WALT stays a vendor module.** Stock `vendor_boot` ships and loads
+  `sched-walt.ko`; `CONFIG_SCHED_WALT` stays off. A built-in WALT build was
+  tested and hung at boot because it duplicated the vendor module, so it is not
+  part of the release.
+- **KernelSU manager 32741.** The kernel side is upstream `main` `cfc60f8d`
+  (`KSU_VERSION=32736`). The matching manager is the nightly `32741` build or
+  newer; it reports kernel `32736` / manager `32741` and works without a kernel
+  rebuild or a manager downgrade.
 - **APEX-Tuner dropped.** The module and its kernel hooks
   (`kernel/sched/apex_tuner.c`, `CONFIG_APEX_TUNER`, the Kconfig/Makefile
   entries and the `/sys/kernel/apex` interface) are removed from v1.5. Tuning
@@ -52,11 +60,11 @@ not.
   host build.
 - **Verification.** Image built with clang r614150 (23.0.1), ThinLTO, KASAN
   compiled in and off via `kasan=off`. The EEVDF image is `38 390 272 B`
-  (`368d4523...`); the BORE image is the same size (`ad714b28...`). The main
-  zip is `19 065 651 B` (`781f8b0d...`), the BORE zip `19 067 731 B`
-  (`b4744a0c...`). The old `APEX-Tuner_v1.0.zip` is no longer part of the
-  release. Device flash is pending; the v1.4 device results above still stand
-  for the previous branch.
+  (`368d4523...`); the BORE image is the same size (`03b353f3...`). The main
+  zip is `19 065 651 B` (`781f8b0d...`), the BORE zip `19 068 128 B`
+  (`b784d76f...`). The old `APEX-Tuner_v1.0.zip` is no longer part of the
+  release. The EEVDF build is verified on device; the BORE build was not
+  separately device-tested for this release.
 
 ## v1.4 (6.6.144)
 
