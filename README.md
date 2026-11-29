@@ -205,7 +205,13 @@ One local change to the vendored driver remains, documented in
 
 - `Kbuild` fell back to `KSU_VERSION=16` because kleaf builds from a sandboxed
   copy with no `.git`. The manager reads that number, and 16 means "ancient
-  kernel". It is pinned to 32680 instead.
+  kernel". It is pinned to 32736 for v1.5.
+
+For v1.5 use the KernelSU nightly manager `32741` or newer. The kernel side is
+upstream `main` `cfc60f8d` (`KSU_VERSION=32736`); the nightly manager reports
+kernel `32736` and manager `32741` and works without a kernel rebuild or a
+downgrade. The stable 3.3.1 manager can be older than the kernel and show a
+version mismatch.
 
 The two changes the earlier patch revision needed — the `if (fn)` guards in
 `feature/selinux_hide.c` and a stray `fs/exec.c` declaration left over from the
@@ -350,6 +356,8 @@ verification is pending.
 
 - LineageOS, for `android_kernel_qcom_sm8750` (branch `lineage-22.2`), which
   is the base this tree is rebased on
+- **@tarosaiya**, for the 6.6.163 upstream merge
+  (`ampereforest/android_kernel_qcom_sm8750`, `63e4023`) used as the v1.5 base
 - AnyKernel3 by osm0sis
 - The community GKI build workflows this approach follows
 - The optimization and Droidspaces patch authors, whose patches are recorded

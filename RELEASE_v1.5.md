@@ -1,12 +1,17 @@
 # APEX-Foundry v1.5
 
 - Kernel: **6.6.163** — AOSP `android15-6.6-lts` merge (6.6.144 -> 6.6.163),
-  taken from `ampereforest/android_kernel_qcom_sm8750` commit `63e4023`.
+  taken from `ampereforest/android_kernel_qcom_sm8750` commit `63e4023`
+  (thanks to **@tarosaiya**).
 - Device: Xiaomi 15 (`dada`, SM8750).
 - Firmware line: **6.6.118 only** (`newbase`). The 6.6.77 (`oldbase`) and
   unknown boot images are refused.
 - Root: KernelSU main `cfc60f8d` (`KSU_VERSION=32736`), SUSFS **v2.4.0**
   (`f98f082`, with the priority UID filter). NoMount is in-tree but disabled.
+- Manager: KernelSU nightly **`32741`** or newer. The kernel stays at `32736`;
+  the nightly manager reports kernel `32736` / manager `32741` and works. No
+  kernel rebuild or manager downgrade was needed. The stable 3.3.1 manager can
+  be older than the kernel and show a version mismatch.
 - Scheduler: **EEVDF by default**, BORE off. BORE stays in the tree with the
   `sysctl_sched_base_slice` GKI CRC parity fix (`17fa762`) and the
   `bore_stats`/`reweight_entity` guards (`4d2b333`); a separate `v1.5-bore`
