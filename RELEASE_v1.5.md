@@ -15,23 +15,30 @@
 - Scheduler: **EEVDF by default**, BORE off. BORE stays in the tree with the
   `sysctl_sched_base_slice` GKI CRC parity fix (`17fa762`) and the
   `bore_stats`/`reweight_entity` guards (`4d2b333`); a separate `v1.5-bore`
-  zip is built from the same tree.
+  zip is built from the same tree with `CONFIG_SCHED_BORE=y`.
+- WALT: **vendor module, not a kernel build option.** Stock `vendor_boot`
+  ships and loads `sched-walt.ko`; `CONFIG_SCHED_WALT` stays off in both
+  builds. Enabling WALT in the kernel duplicates the vendor module and hangs
+  at boot, so that build is not released.
 - Tuning: **Franco Kernel Manager**. The APEX-Tuner module and its
   `kernel/sched/apex_tuner.c` / `CONFIG_APEX_TUNER` hooks are removed.
 - Toolchain: clang r614150 (23.0.1), ThinLTO, plain `gki_defconfig`.
-- Build: 2026-11-28, `make Image` (no modules built).
+- Build: 2026-11-28 (EEVDF) and 2026-11-30 (BORE), `make Image` (no modules
+  built).
 
 ## Artifacts
 
 | File | Size | SHA-256 |
 |---|---|---|
 | `APEX-Foundry_v1.5.zip` (EEVDF) | 19 065 651 B | `781f8b0d9816d25d83de17bbfffb61ff0a6bd73967750746bd7f6830001383af` |
-| `APEX-Foundry_v1.5-bore.zip` | 19 067 731 B | `b4744a0c1a1b493e083434180ea22a3df356d0425aa5fb795079a67fb8e325a8` |
+| `APEX-Foundry_v1.5-bore.zip` (BORE) | 19 068 128 B | `b784d76f8b1365919ed7e6756dba046304b56879148848cd0b23722ef63d308b` |
 | `Image` (EEVDF) | 38 390 272 B | `368d4523ae538c96b803e51190ed7e51acf607893546ed2b69a76c969c13bd10` |
-| `Image` (BORE) | 38 390 272 B | `ad714b289a5c4ac88072c6b61d1e142119ab7fd09d368d0d4d3013f4fce141ad` |
+| `Image` (BORE) | 38 390 272 B | `03b353f3ae990080a839d5cc7780f7b6260096b205dbe76265ae3a5a950ed4b2` |
 
 The earlier `APEX-Foundry_v1.5-with-apex-tuner.zip` is archived locally and is
-not part of this release. `APEX-Tuner_v1.0.zip` is no longer shipped.
+not part of this release. `APEX-Tuner_v1.0.zip` is no longer shipped. The
+built-in WALT experiment is also not part of this release; use the stock
+vendor `sched-walt.ko` instead.
 
 ## Install
 
@@ -48,7 +55,8 @@ not part of this release. `APEX-Tuner_v1.0.zip` is no longer shipped.
 
 ## Test checklist
 
-1. `uname -r` -> `6.6.163-4k-APEX-Foundry-v1.5+` (the trailing `+` is the
+1. `uname -r` -> `6.6.163-4k-APEX-Foundry-v1.5+` for EEVDF, or
+   `6.6.163-4k-APEX-Foundry-v1.5-bore+` for BORE (the trailing `+` is the
    dirty-tree marker; harmless).
 2. `ls /sys/kernel/apex` -> `No such file or directory`; the custom APEX
    interface is gone.
@@ -69,8 +77,8 @@ not part of this release. `APEX-Tuner_v1.0.zip` is no longer shipped.
 
 ## Known caveats
 
-- Not yet flashed on device at the time of writing; the v1.4 device results
-  still stand for the previous branch.
+- The EEVDF build is verified on device. The BORE build is compiled from the
+  same tree and branch but was not separately device-tested for this release.
 - The version string has a trailing `+` because the tree was dirty while the
   build ran. Cosmetic.
 - CRC parity is based on the fork's 9593-symbol check and the `17fa762` fix;

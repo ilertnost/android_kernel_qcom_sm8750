@@ -249,6 +249,12 @@ them with no mount; the tick quantisation this exposes is documented in
 `apex-patches/README.md`. The EEVDF build keeps the stock scheduler interface
 and has no custom `/sys/kernel/apex` layer.
 
+**WALT is a vendor module.** Stock `vendor_boot` ships and loads
+`sched-walt.ko`; `CONFIG_SCHED_WALT` stays off in both builds. Enabling WALT
+inside the kernel duplicates the vendor module and hangs at boot, so v1.5 does
+not ship a built-in WALT build. Use the stock vendor WALT that is already
+loaded.
+
 **Droidspaces.** The `sysvipc` KABI fix and the ghost-task NULL check, plus the
 seven config options the container runtime needs (`CONFIG_SYSVIPC`,
 `CONFIG_DEVTMPFS`, `CONFIG_PID_NS`, `CONFIG_POSIX_MQUEUE`, and three
@@ -328,6 +334,7 @@ never mixed.
 | Branch | Contents |
 |---|---|
 | `lineage-24.0` | Current v1.5 work: 6.6.163, KernelSU 32736, SUSFS v2.4.0, EEVDF default (BORE off, code kept), no APEX-Tuner kernel hooks. Installer for the 6.6.118 firmware line only. |
+| `lineage-24.0-bore` | Same v1.5 tree with `CONFIG_SCHED_BORE=y` and localversion `-v1.5-bore`; source for the opt-in BORE zip. |
 | `lineage-23.2` | v1.4 newbase build (6.6.144) for 6.6.118 firmware. |
 | `lineage-23.2-oldbase` | v1.4 oldbase build (6.6.144 with `f77653a6` reverted) for 6.6.77 firmware. |
 | `lineage-24.0-oss` | OSS-module experiment, paused until the firmware settles. |
@@ -349,8 +356,9 @@ v1.5 merges the tree to 6.6.163, updates KernelSU to main 32736 and SUSFS to
 v2.4.0, and switches the default to EEVDF while keeping BORE as a separate
 build. The APEX-Tuner module was dropped; use Franco Kernel Manager for
 CPU/GPU frequency, governor, I/O, VM, TCP and ZRAM tuning. The installer is
-single-build and refuses anything that is not the 6.6.118 firmware line. Device
-verification is pending.
+single-build and refuses anything that is not the 6.6.118 firmware line. The
+EEVDF build is verified on device; the BORE build is compiled from the same
+tree but was not separately device-tested for this release.
 
 ## Acknowledgements
 
